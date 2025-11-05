@@ -30,65 +30,104 @@ class MTADataCollector:
     
     def __init__(self):
         self.api_key = os.getenv('MTA_API_KEY')
-        self.base_url = "https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs"
-        
-        # NYC Subway lines mapping
-        self.subway_lines = {
-            'A': 'A', 'B': 'B', 'C': 'C', 'D': 'D', 'E': 'E', 'F': 'F', 'G': 'G',
-            'J': 'J', 'L': 'L', 'M': 'M', 'N': 'N', 'Q': 'Q', 'R': 'R', 'W': 'W',
-            'Z': 'Z', '1': '1', '2': '2', '3': '3', '4': '4', '5': '5', '6': '6',
-            '7': '7', 'S': 'S'  # S is for shuttle services
+        # Official MTA GTFS-RT feeds for each group
+        self.feeds = {
+            'ACE': 'https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs-ace',
+            'BDFM': 'https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs-bdfm',
+            'G': 'https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs-g',
+            'JZ': 'https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs-jz',
+            'NQRW': 'https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs-nqrw',
+            'L': 'https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs-l',
+            '1234567S': 'https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs',
         }
-        
+        # Map lines to feeds
+        self.line_feed_map = {
+            'A': 'ACE', 'C': 'ACE', 'E': 'ACE',
+            'B': 'BDFM', 'D': 'BDFM', 'F': 'BDFM', 'M': 'BDFM',
+            'G': 'G',
+            'J': 'JZ', 'Z': 'JZ',
+            'N': 'NQRW', 'Q': 'NQRW', 'R': 'NQRW', 'W': 'NQRW',
+            'L': 'L',
+            '1': '1234567S', '2': '1234567S', '3': '1234567S', '4': '1234567S', '5': '1234567S', '6': '1234567S', '7': '1234567S', 'S': '1234567S'
+        }
+        self.subway_lines = list(self.line_feed_map.keys())
+
     def get_service_status(self) -> Dict:
-        """Fetch current service status for all subway lines"""
+        """Fetch current service status for all subway lines using GTFS-RT feeds"""
         try:
-            # MTA Service Status endpoint
-            url = "https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs"
-            headers = {
-                'x-api-key': self.api_key
-            } if self.api_key else {}
-            
-            # For demo purposes, we'll simulate the response structure
-            # In production, you'd parse the actual GTFS-RT feed
+            from google.transit import gtfs_realtime_pb2
             service_data = {}
-            
-            for line in self.subway_lines.keys():
-                service_data[line] = {
-                    'line': line,
-                    'status': self._get_mock_status(),
-                    'delays': self._get_mock_delays(),
-                    'incidents': self._get_mock_incidents(),
-                    'timestamp': datetime.now().isoformat()
-                }
-            
-            logger.info(f"Collected service status for {len(service_data)} subway lines")
+            headers = {'x-api-key': self.api_key} if self.api_key else {}
+
+            for feed_name, feed_url in self.feeds.items():
+                try:
+                    response = requests.get(feed_url, headers=headers, timeout=15)
+                    response.raise_for_status()
+                    feed = gtfs_realtime_pb2.FeedMessage()
+                    feed.ParseFromString(response.content)
+
+                    # Parse alerts and trip updates for each entity
+                    for entity in feed.entity:
+                        # Alerts (service changes, delays, etc.)
+                        if entity.HasField('alert'):
+                            for informed_entity in entity.alert.informed_entity:
+                                line_id = informed_entity.route_id
+                                if line_id in self.subway_lines:
+                                    if line_id not in service_data:
+                                        service_data[line_id] = {
+                                            'line': line_id,
+                                            'status': 'Good Service',
+                                            'delays': 0,
+                                            'incidents': [],
+                                            'timestamp': datetime.now().isoformat()
+                                        }
+                                    # Alert description
+                                    desc = entity.alert.header_text.translation[0].text if entity.alert.header_text.translation else ''
+                                    service_data[line_id]['incidents'].append(desc)
+                                    # If alert is a delay or suspension
+                                    if 'delay' in desc.lower():
+                                        service_data[line_id]['status'] = 'Delays'
+                                    elif 'suspend' in desc.lower():
+                                        service_data[line_id]['status'] = 'Suspended'
+                                    elif 'change' in desc.lower():
+                                        service_data[line_id]['status'] = 'Service Change'
+                        # Trip updates (can estimate delays)
+                        if entity.HasField('trip_update'):
+                            route_id = entity.trip_update.trip.route_id
+                            if route_id in self.subway_lines:
+                                if route_id not in service_data:
+                                    service_data[route_id] = {
+                                        'line': route_id,
+                                        'status': 'Good Service',
+                                        'delays': 0,
+                                        'incidents': [],
+                                        'timestamp': datetime.now().isoformat()
+                                    }
+                                # Estimate delays from arrival/departure times
+                                for stop_time_update in entity.trip_update.stop_time_update:
+                                    if stop_time_update.arrival and stop_time_update.arrival.delay:
+                                        delay_min = int(stop_time_update.arrival.delay / 60)
+                                        service_data[route_id]['delays'] = max(service_data[route_id]['delays'], delay_min)
+                except Exception as e:
+                    logger.error(f"Error fetching/parsing feed {feed_name}: {e}")
+                    continue
+
+            # Fill missing lines with default status
+            for line in self.subway_lines:
+                if line not in service_data:
+                    service_data[line] = {
+                        'line': line,
+                        'status': 'Good Service',
+                        'delays': 0,
+                        'incidents': [],
+                        'timestamp': datetime.now().isoformat()
+                    }
+
+            logger.info(f"Collected real-time service status for {len(service_data)} subway lines")
             return service_data
-            
         except Exception as e:
             logger.error(f"Error fetching MTA service status: {e}")
             return {}
-    
-    def _get_mock_status(self) -> str:
-        """Generate mock service status for demonstration"""
-        import random
-        statuses = ['Good Service', 'Service Change', 'Delays', 'Suspended']
-        weights = [0.7, 0.15, 0.1, 0.05]
-        return random.choices(statuses, weights=weights)[0]
-    
-    def _get_mock_delays(self) -> int:
-        """Generate mock delay minutes"""
-        import random
-        return random.randint(0, 15)
-    
-    def _get_mock_incidents(self) -> List[str]:
-        """Generate mock incidents"""
-        import random
-        incidents = [
-            "Signal malfunction", "Train traffic ahead", "Medical emergency",
-            "Track maintenance", "Power issue", "Door problem"
-        ]
-        return random.sample(incidents, random.randint(0, 2))
 
 
 class RedditDataCollector:
