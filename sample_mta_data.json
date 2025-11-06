@@ -1,0 +1,163 @@
+{
+  "A": {
+    "line": "A",
+    "status": "Good Service",
+    "delays": 0,
+    "incidents": [],
+    "timestamp": "2025-11-05T15:27:48.313051"
+  },
+  "C": {
+    "line": "C",
+    "status": "Good Service",
+    "delays": 0,
+    "incidents": [],
+    "timestamp": "2025-11-05T15:27:48.314310"
+  },
+  "E": {
+    "line": "E",
+    "status": "Good Service",
+    "delays": 0,
+    "incidents": [],
+    "timestamp": "2025-11-05T15:27:48.315665"
+  },
+  "B": {
+    "line": "B",
+    "status": "Good Service",
+    "delays": 0,
+    "incidents": [],
+    "timestamp": "2025-11-05T15:27:48.988660"
+  },
+  "D": {
+    "line": "D",
+    "status": "Good Service",
+    "delays": 0,
+    "incidents": [],
+    "timestamp": "2025-11-05T15:27:48.989819"
+  },
+  "F": {
+    "line": "F",
+    "status": "Good Service",
+    "delays": 0,
+    "incidents": [],
+    "timestamp": "2025-11-05T15:27:48.990711"
+  },
+  "M": {
+    "line": "M",
+    "status": "Good Service",
+    "delays": 0,
+    "incidents": [],
+    "timestamp": "2025-11-05T15:27:48.992386"
+  },
+  "G": {
+    "line": "G",
+    "status": "Good Service",
+    "delays": 0,
+    "incidents": [],
+    "timestamp": "2025-11-05T15:27:49.923580"
+  },
+  "J": {
+    "line": "J",
+    "status": "Good Service",
+    "delays": 0,
+    "incidents": [],
+    "timestamp": "2025-11-05T15:27:50.690766"
+  },
+  "N": {
+    "line": "N",
+    "status": "Good Service",
+    "delays": 0,
+    "incidents": [],
+    "timestamp": "2025-11-05T15:27:51.593412"
+  },
+  "W": {
+    "line": "W",
+    "status": "Good Service",
+    "delays": 0,
+    "incidents": [],
+    "timestamp": "2025-11-05T15:27:51.593682"
+  },
+  "Q": {
+    "line": "Q",
+    "status": "Good Service",
+    "delays": 0,
+    "incidents": [],
+    "timestamp": "2025-11-05T15:27:51.594647"
+  },
+  "R": {
+    "line": "R",
+    "status": "Good Service",
+    "delays": 0,
+    "incidents": [],
+    "timestamp": "2025-11-05T15:27:51.595261"
+  },
+  "L": {
+    "line": "L",
+    "status": "Good Service",
+    "delays": 18,
+    "incidents": [],
+    "timestamp": "2025-11-05T15:27:52.594173"
+  },
+  "1": {
+    "line": "1",
+    "status": "Good Service",
+    "delays": 0,
+    "incidents": [],
+    "timestamp": "2025-11-05T15:27:53.376794"
+  },
+  "2": {
+    "line": "2",
+    "status": "Good Service",
+    "delays": 0,
+    "incidents": [],
+    "timestamp": "2025-11-05T15:27:53.377940"
+  },
+  "3": {
+    "line": "3",
+    "status": "Good Service",
+    "delays": 0,
+    "incidents": [],
+    "timestamp": "2025-11-05T15:27:53.378915"
+  },
+  "4": {
+    "line": "4",
+    "status": "Good Service",
+    "delays": 0,
+    "incidents": [],
+    "timestamp": "2025-11-05T15:27:53.379697"
+  },
+  "5": {
+    "line": "5",
+    "status": "Good Service",
+    "delays": 0,
+    "incidents": [],
+    "timestamp": "2025-11-05T15:27:53.380368"
+  },
+  "6": {
+    "line": "6",
+    "status": "Good Service",
+    "delays": 0,
+    "incidents": [],
+    "timestamp": "2025-11-05T15:27:53.381456"
+  },
+  "7": {
+    "line": "7",
+    "status": "Good Service",
+    "delays": 0,
+    "incidents": [],
+    "timestamp": "2025-11-05T15:27:53.383183"
+  },
+  "Z": {
+    "line": "Z",
+    "status": "Good Service",
+    "delays": 0,
+    "incidents": [],
+    "timestamp": "2025-11-05T15:27:53.384410"
+  },
+  "S": {
+    "line": "S",
+    "status": "Good Service",
+    "delays": 0,
+    "incidents": [],
+    "timestamp": "2025-11-05T15:27:53.384421"
+  }
+}
